@@ -4,6 +4,8 @@ function ImageWithFallback({ src, alt, fallbackSrc = "/images/image-placeholder.
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       onError={(event) => {
         // Guard against an endless loop if the fallback itself fails
         if (!event.currentTarget.src.endsWith(fallbackSrc)) {

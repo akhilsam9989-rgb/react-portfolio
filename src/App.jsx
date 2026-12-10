@@ -1,15 +1,17 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
-import AboutMe from "./pages/AboutMe";
-import Projects from "./pages/Projects";
-import Education from "./pages/Education";
-import Services from "./pages/Services";
-import ContactMe from "./pages/ContactMe";
-import AuthForm from "./pages/AuthForm";
-import Messages from "./pages/Messages";
+
+// Pages are downloaded only when first visited, for a faster first load
+const AboutMe = lazy(() => import("./pages/AboutMe"));
+const Projects = lazy(() => import("./pages/Projects"));
+const Education = lazy(() => import("./pages/Education"));
+const Services = lazy(() => import("./pages/Services"));
+const ContactMe = lazy(() => import("./pages/ContactMe"));
+const AuthForm = lazy(() => import("./pages/AuthForm"));
+const Messages = lazy(() => import("./pages/Messages"));
 
 /** Scrolls to the top whenever the route changes. */
 function ScrollToTop() {
@@ -27,6 +29,7 @@ function App() {
       <ScrollToTop />
       <Navbar />
       <main>
+        <Suspense fallback={<p className="container section">Loading…</p>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<AboutMe />} />
@@ -40,6 +43,7 @@ function App() {
           {/* Any unknown URL goes back to Home instead of a blank page */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
     </>
