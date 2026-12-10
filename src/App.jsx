@@ -8,13 +8,16 @@ import Projects from "./pages/Projects";
 import Education from "./pages/Education";
 import Services from "./pages/Services";
 import ContactMe from "./pages/ContactMe";
+import AuthForm from "./pages/AuthForm";
+import Messages from "./pages/Messages";
 
 /** Scrolls to the top whenever the route changes. */
 function ScrollToTop() {
   const { pathname } = useLocation();
-     useEffect(() => {
-     window.scrollTo(0, 0);
-   }, [pathname]);
+  // Block body (no return value) so React never treats scrollTo's result as a cleanup function
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 
@@ -31,6 +34,9 @@ function App() {
           <Route path="/education" element={<Education />} />
           <Route path="/services" element={<Services />} />
           <Route path="/contact" element={<ContactMe />} />
+          <Route path="/signin" element={<AuthForm key="in" />} />
+          <Route path="/signup" element={<AuthForm key="up" isSignUp />} />
+          <Route path="/messages" element={<Messages />} />
           {/* Any unknown URL goes back to Home instead of a blank page */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

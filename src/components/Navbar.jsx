@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
+import { useAuth } from "../AuthContext";
 import Logo from "./Logo";
 import { navigationLinks, personalInfo } from "../data/portfolioData";
 
@@ -7,6 +8,11 @@ function Navbar() {
   // Controls the collapsed menu on small screens
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const closeMenu = () => setIsMenuOpen(false);
+
+  const { user, signout } = useAuth();
+  const extraLinks = user
+    ? [{ label: "Messages", path: "/messages" }]
+    : [{ label: "Sign In", path: "/signin" }, { label: "Sign Up", path: "/signup" }];
 
   return (
     <header className="navbar">
@@ -28,7 +34,7 @@ function Navbar() {
         </button>
 
         <nav id="main-navigation" className={`navbar__links ${isMenuOpen ? "navbar__links--open" : ""}`}>
-          {navigationLinks.map(({ label, path }) => (
+          {[...navigationLinks, ...extraLinks].map(({ label, path }) => (
             <NavLink
               key={path}
               to={path}
@@ -39,6 +45,11 @@ function Navbar() {
               {label}
             </NavLink>
           ))}
+          {user && (
+            <button type="button" className="btn btn--secondary" onClick={() => { closeMenu(); signout(); }}>
+              Sign Out ({user.name})
+            </button>
+          )}
         </nav>
       </div>
     </header>

@@ -1,5 +1,7 @@
+
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../api";
 
 const emptyFormValues = {
   firstName: "",
@@ -9,18 +11,18 @@ const emptyFormValues = {
   message: "",
 };
 
-const REDIRECT_DELAY_MS = 3000; // time the success message stays visible before returning Home
+const REDIRECT_DELAY_MS = 3000;
 
-/** Returns an object of error messages keyed by field name (empty object = valid). */
 function validateForm(values) {
   const errors = {};
+
   if (!values.firstName.trim()) errors.firstName = "First name is required.";
   if (!values.lastName.trim()) errors.lastName = "Last name is required.";
 
   if (!values.contactNumber.trim()) {
     errors.contactNumber = "Contact number is required.";
   } else if (values.contactNumber.replace(/\D/g, "").length < 10) {
-    errors.contactNumber = "Enter a valid phone number (at least 10 digits).";
+    errors.contactNumber = "Enter a valid phone number.";
   }
 
   if (!values.emailAddress.trim()) {
@@ -30,52 +32,87 @@ function validateForm(values) {
   }
 
   if (!values.message.trim()) errors.message = "Message is required.";
+
   return errors;
 }
 
 function ContactForm() {
   const navigate = useNavigate();
+
   const [formValues, setFormValues] = useState(emptyFormValues);
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
   const redirectTimer = useRef(null);
 
-  // Clear the pending redirect if the user leaves the page early
-  useEffect(() => () => clearTimeout(redirectTimer.current), []);
+  useEffect(() => {
+    return () => clearTimeout(redirectTimer.current);
+  }, []);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormValues((previous) => ({ ...previous, [name]: value }));
+
+    setFormValues((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+
     const validationErrors = validateForm(formValues);
     setFormErrors(validationErrors);
+    setSubmitError("");
+
     if (Object.keys(validationErrors).length > 0) return;
 
-    // No backend is required for this assignment: the captured data is logged,
-    // and a real endpoint (e.g. an email service) could be called here later.
-    console.log("Contact form submission:", formValues);
+    setIsSubmitting(true);
 
-    setIsSubmitted(true);
-    setFormValues(emptyFormValues);
-    redirectTimer.current = setTimeout(() => navigate("/"), REDIRECT_DELAY_MS);
+    try {
+      await api("/api/contacts", "POST", {
+        firstname: formValues.firstName,
+        lastname: formValues.lastName,
+        contactNumber: formValues.contactNumber,
+        email: formValues.emailAddress,
+        message: formValues.message,
+      });
+
+      setIsSubmitted(true);
+      setFormValues(emptyFormValues);
+
+      redirectTimer.current = setTimeout(() => {
+        navigate("/");
+      }, REDIRECT_DELAY_MS);
+    } catch (error) {
+      setSubmitError(
+        error.message || "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isSubmitted) {
     return (
       <div className="form-success" role="status">
         <h2>Thank you!</h2>
-        <p>Your message has been submitted successfully. Redirecting you to the Home page...</p>
+        <p>
+          Your message has been submitted successfully.
+          Redirecting you to the Home page...
+        </p>
       </div>
     );
   }
 
-  // Small helper keeps each field's markup consistent
   const renderField = (name, label, type = "text") => (
     <div className="form-field">
-      <label htmlFor={name}>{label} <span aria-hidden="true">*</span></label>
+      <label htmlFor={name}>
+        {label} <span aria-hidden="true">*</span>
+      </label>
+
       <input
         id={name}
         name={name}
@@ -85,7 +122,12 @@ function ContactForm() {
         aria-invalid={Boolean(formErrors[name])}
         aria-describedby={formErrors[name] ? `${name}-error` : undefined}
       />
-      {formErrors[name] && <p id={`${name}-error`} className="form-error">{formErrors[name]}</p>}
+
+      {formErrors[name] && (
+        <p id={`${name}-error`} className="form-error">
+          {formErrors[name]}
+        </p>
+      )}
     </div>
   );
 
@@ -95,10 +137,15 @@ function ContactForm() {
         {renderField("firstName", "First Name")}
         {renderField("lastName", "Last Name")}
       </div>
+
       {renderField("contactNumber", "Contact Number", "tel")}
       {renderField("emailAddress", "Email Address", "email")}
+
       <div className="form-field">
-        <label htmlFor="message">Message <span aria-hidden="true">*</span></label>
+        <label htmlFor="message">
+          Message <span aria-hidden="true">*</span>
+        </label>
+
         <textarea
           id="message"
           name="message"
@@ -106,11 +153,31 @@ function ContactForm() {
           value={formValues.message}
           onChange={handleChange}
           aria-invalid={Boolean(formErrors.message)}
-          aria-describedby={formErrors.message ? "message-error" : undefined}
+          aria-describedby={
+            formErrors.message ? "message-error" : undefined
+          }
         />
-        {formErrors.message && <p id="message-error" className="form-error">{formErrors.message}</p>}
+
+        {formErrors.message && (
+          <p id="message-error" className="form-error">
+            {formErrors.message}
+          </p>
+        )}
       </div>
-      <button type="submit" className="btn btn--primary">Submit</button>
+
+      {submitError && (
+        <p className="form-error" role="alert">
+          {submitError}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        className="btn btn--primary"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Submitting..." : "Submit"}
+      </button>
     </form>
   );
 }

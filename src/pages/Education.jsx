@@ -1,3 +1,4 @@
+import CrudManager from "../components/CrudManager";
 import PageHeader from "../components/PageHeader";
 import EducationCard from "../components/EducationCard";
 import { educationList } from "../data/portfolioData";
@@ -13,6 +14,11 @@ function Education() {
               <EducationCard key={education.id} education={education} />
             ))}
           </ol>
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <CrudManager title="More Qualifications" path="/api/qualifications" />
         </div>
       </section>
     </>
