@@ -23,7 +23,7 @@ export const homeContent = {
   introduction:
     "I'm a Software Engineering AI student at Centennial College who enjoys building responsive web applications.",
   missionStatement:
-    " I also enjoy learning new technologies and solving problems.",
+    " I aim to write clean, well-organized code and create web experiences that are accessible and easy to use for everyone. I also enjoy learning new technologies and solving problems.",
 };
 
 export const aboutContent = {
